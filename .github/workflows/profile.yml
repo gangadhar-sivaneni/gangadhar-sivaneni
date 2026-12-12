@@ -1,0 +1,26 @@
+name: Profile cards + snake
+on:
+  schedule: [{ cron: "0 0 * * *" }]   # daily
+  workflow_dispatch:
+  push: { branches: [main] }
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draw stats, languages and commit map cards
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          python .github/cards.py --out dist --user ${{ github.repository_owner }}
+          --bg f4e4bc --title 8b1e1e --text 3b2a1a --icon b8862b --muted 7a5c3e
+          --dots "#d6bc85,#c29a5b,#9c6b32,#6e4420,#3b2a1a" --font serif --paper --style quest
+      - uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
